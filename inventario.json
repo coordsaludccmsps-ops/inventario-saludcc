@@ -1,0 +1,44 @@
+[
+  {
+    "codigo": "PARA001",
+    "nombre": "Paracetamol 500 mg",
+    "categoria": "Medicamento",
+    "descripcion": "tabletas",
+    "cantidad": 12
+  },
+  {
+    "codigo": "PAÑ001",
+    "nombre": "Pañal",
+    "categoria": "Insumo",
+    "descripcion": "Con resorte y tiras adhesivas",
+    "cantidad": 50
+  },
+  {
+    "codigo": "PAÑ002",
+    "nombre": "Pañal",
+    "categoria": "Insumo",
+    "descripcion": "Tipo ropa interior",
+    "cantidad": 10
+  },
+  {
+    "codigo": "PAÑ003",
+    "nombre": "Pañal",
+    "categoria": "Insumo",
+    "descripcion": "Plano predoblado",
+    "cantidad": 15
+  },
+  {
+    "codigo": "PPH001",
+    "nombre": "Papel higienico",
+    "categoria": "Insumo",
+    "descripcion": "Marca libre",
+    "cantidad": 10
+  },
+  {
+    "codigo": "SDB001",
+    "nombre": "Silla de baño",
+    "categoria": "Equipo",
+    "descripcion": "Verde",
+    "cantidad": 1
+  }
+]

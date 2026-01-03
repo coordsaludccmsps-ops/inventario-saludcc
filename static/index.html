@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inventario Área de Salud</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f6fa;
+  margin: 0;
+  padding: 20px;
+}
+
+header {
+  background: #005ea8;
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  text-align: center;
+  margin: 0;
+}
+
+section {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+
+input, select, button {
+  padding: 6px;
+  margin: 4px;
+}
+
+button {
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+th {
+  background: #e6eef7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Inventario Área de Salud<br>Casa Concepción Cabrera de Armida</h1>
+</header>
+
+<!-- ALTA DE PRODUCTOS -->
+<section>
+  <h3>Alta de producto</h3>
+  <input id="codigo" placeholder="Código">
+  <input id="nombre" placeholder="Nombre">
+  <select id="categoria">
+    <option value="Medicamento">Medicamento</option>
+    <option value="Insumo">Insumo</option>
+    <option value="Equipo">Equipo</option>
+  </select>
+  <input id="descripcion" placeholder="Descripción">
+  <input id="cantidad" type="number" placeholder="Cantidad inicial">
+  <button onclick="agregarProducto()">Agregar</button>
+  <p id="mensaje"></p>
+</section>
+
+<!-- RESPONSABLE -->
+<section>
+  <strong>Responsable del movimiento:</strong>
+  <select id="usuario">
+    <option value="">-- Selecciona --</option>
+    <option>Francisco</option>
+    <option>Leonides</option>
+    <option>Agustina</option>
+    <option>Araceli</option>
+    <option>Guilen</option>
+    <option>Pilar</option>
+    <option>Nancy</option>
+    <option>Esther</option>
+    <option>BackUp</option>
+  </select>
+</section>
+
+<!-- BUSQUEDA -->
+<section>
+  <input id="busqueda" placeholder="Buscar por código o nombre">
+</section>
+
+<!-- INVENTARIO -->
+<table>
+<thead>
+<tr>
+  <th>Código</th>
+  <th>Nombre</th>
+  <th>Categoría</th>
+  <th>Descripción</th>
+  <th>Cantidad</th>
+  <th>Acciones</th>
+</tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+<!-- REPORTES -->
+<section>
+  <h3>Reporte mensual</h3>
+  Mes:
+  <select id="mes">
+    <option value="1">Enero</option><option value="2">Febrero</option>
+    <option value="3">Marzo</option><option value="4">Abril</option>
+    <option value="5">Mayo</option><option value="6">Junio</option>
+    <option value="7">Julio</option><option value="8">Agosto</option>
+    <option value="9">Septiembre</option><option value="10">Octubre</option>
+    <option value="11">Noviembre</option><option value="12">Diciembre</option>
+  </select>
+  Año:
+  <input id="anio" type="number" value="2026">
+  <button onclick="descargarReporte()">Descargar Excel</button>
+</section>
+
+<script>
+let inventario = [];
+
+function cargarInventario() {
+  fetch("/api/inventario")
+    .then(r => r.json())
+    .then(data => {
+      inventario = data;
+      render();
+    });
+}
+
+function render() {
+  const filtro = document.getElementById("busqueda").value.toLowerCase();
+  const tbody = document.getElementById("tabla");
+  tbody.innerHTML = "";
+
+  inventario
+    .filter(p =>
+      p.codigo.toLowerCase().includes(filtro) ||
+      p.nombre.toLowerCase().includes(filtro)
+    )
+    .forEach(p => {
+      tbody.innerHTML += `
+      <tr>
+        <td>${p.codigo}</td>
+        <td>${p.nombre}</td>
+        <td>${p.categoria}</td>
+        <td>${p.descripcion}</td>
+        <td>${p.cantidad}</td>
+        <td>
+          <button onclick="ajustar('${p.codigo}', 1)">+</button>
+          <button onclick="ajustar('${p.codigo}', -1)">-</button>
+        </td>
+      </tr>`;
+    });
+}
+
+function agregarProducto() {
+  const producto = {
+    codigo: codigo.value,
+    nombre: nombre.value,
+    categoria: categoria.value,
+    descripcion: descripcion.value,
+    cantidad: parseInt(cantidad.value)
+  };
+
+  if (!producto.codigo || !producto.nombre || isNaN(producto.cantidad)) {
+    mensaje.innerText = "Completa todos los campos ❌";
+    return;
+  }
+
+  fetch("/api/agregar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(producto)
+  })
+  .then(r => r.text())
+  .then(t => {
+    mensaje.innerText = t;
+    cargarInventario();
+  });
+}
+
+function ajustar(codigo, cantidad) {
+  const usuario = document.getElementById("usuario").value;
+  if (!usuario) {
+    alert("Selecciona responsable");
+    return;
+  }
+
+  fetch("/api/ajustar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codigo, cantidad, usuario })
+  })
+  .then(() => cargarInventario());
+}
+
+function descargarReporte() {
+  const mes = parseInt(document.getElementById("mes").value);
+  const anio = parseInt(document.getElementById("anio").value);
+
+  fetch("/api/reporte_mensual", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mes, anio })
+  })
+  .then(r => r.blob())
+  .then(blob => {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reporte_${anio}_${mes}.csv`;
+    a.click();
+  });
+}
+
+document.getElementById("busqueda").addEventListener("input", render);
+cargarInventario();
+</script>
+
+</body>
+</html>
